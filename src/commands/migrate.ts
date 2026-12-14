@@ -6,7 +6,7 @@
 //   2. preview: show every change
 //   3. confirm: y/N gate (skipped with --yes)
 //   4. apply: rewrite each file, leave a *.aig-migrate.bak alongside (unless
-//      --no-backup), then print a switch-credit CTA pointing at /switch
+//      --no-backup), then print next steps
 //
 // Supports openrouter | portkey | helicone. Conservative regex: anchored to
 // URLs/env names so we don't rewrite arbitrary prose.
@@ -17,7 +17,6 @@ import { extname, join, relative } from "node:path";
 const AIG_BASE_URL = "https://api.aigateway.sh/v1";
 const AIG_ENV_VAR = "AIGATEWAY_API_KEY";
 const SITE = "https://aigateway.sh";
-const SWITCH_URL = `${SITE}/switch`;
 
 interface MigrationRule {
   pattern: RegExp;
@@ -207,8 +206,6 @@ function printSourceHelp(): void {
       "  aig migrate portkey ./apps/api   # scan a subdirectory",
       "  aig migrate helicone --dry-run   # preview only",
       "",
-      `Switch credit: after migrating, claim a credit match at ${SWITCH_URL}.`,
-      "",
     ].join("\n"),
   );
 }
@@ -280,8 +277,8 @@ export async function migrateCommand(argv: string[]): Promise<void> {
 
   process.stdout.write(`\nNext steps:\n`);
   process.stdout.write(`  1. Set AIGATEWAY_API_KEY in your env (run \`aig login\` if you don't have one).\n`);
-  process.stdout.write(`  2. Run your test suite — the SDK swap should be transparent.\n`);
-  process.stdout.write(`  3. Claim your switch credit: ${SWITCH_URL}\n`);
+  process.stdout.write(`  2. Top up from $5 at ${SITE}/dashboard/billing (calls return 402 until you do).\n`);
+  process.stdout.write(`  3. Run your test suite — the SDK swap should be transparent.\n`);
   if (source.notes.length > 0) {
     process.stdout.write(`\nNotes for ${source.displayName} migrations:\n`);
     for (const note of source.notes) process.stdout.write(`  · ${note}\n`);
